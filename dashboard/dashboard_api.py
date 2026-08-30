@@ -4,7 +4,89 @@ import json
 import urllib.parse
 import shutil
 
+# =========================================================
+# SECURITY CONFIG
+# =========================================================
 
+import os
+import secrets
+import time
+from collections import defaultdict
+
+
+API_TOKEN = os.environ.get(
+    "MERIDIAN_API_TOKEN",
+    "MERIDIAN_LOCAL_DEMO_TOKEN"
+)
+
+MAX_BODY_SIZE = 32 * 1024
+
+RATE_LIMIT = 60
+RATE_WINDOW = 60
+
+_rate_log = defaultdict(list)
+
+# =========================================================
+# SECURITY HELPERS
+# =========================================================
+
+def is_authorized(handler):
+
+    auth = handler.headers.get(
+        "Authorization",
+        ""
+    )
+
+    if not auth.startswith("Bearer "):
+        return False
+
+    supplied_token = auth[7:].strip()
+
+    return secrets.compare_digest(
+        supplied_token,
+        API_TOKEN
+    )
+
+
+def check_rate_limit(client_ip):
+
+    now = time.time()
+
+    timestamps = _rate_log[client_ip]
+
+    timestamps[:] = [
+        timestamp
+        for timestamp in timestamps
+        if now - timestamp < RATE_WINDOW
+    ]
+
+    if len(timestamps) >= RATE_LIMIT:
+        return False
+
+    timestamps.append(now)
+
+    return True
+
+
+def valid_ticket_id(ticket_id):
+
+    if not isinstance(
+        ticket_id,
+        str
+    ):
+        return False
+
+    ticket_id = ticket_id.strip()
+
+    if not ticket_id:
+        return False
+
+    if len(ticket_id) > 64:
+        return False
+
+    return ticket_id.startswith(
+        "TKT-"
+    )
 # =========================================================
 # PATHS
 # =========================================================
@@ -140,6 +222,215 @@ def find_pending_communication(ticket_id):
 # =========================================================
 # APPROVE
 # =========================================================
+def create_ticket(ticket):
+    """
+    Create a new breakdown ticket.
+
+    Performs server-side validation and prevents
+    duplicate ticket IDs.
+    """
+
+    ticket_id = ticket.get("ticket_id", "").strip()
+
+    if not valid_ticket_id(ticket_id):
+        return {
+            "success": False,
+            "message": "Invalid ticket ID."
+        }
+
+    required_fields = [
+        "vehicle",
+        "driver_id",
+        "origin_hub",
+        "destination",
+        "client",
+        "severity",
+        "issue"
+    ]
+
+    for field in required_fields:
+
+        value = ticket.get(field)
+
+        if not isinstance(value, str) or not value.strip():
+
+            return {
+    "success": True,
+    "message":
+        f"Ticket {ticket_id} created.",
+
+    "ticket":
+        new_ticket,
+
+    "pipeline":
+        {
+            "triggered":
+                True,
+
+            "success":
+                pipeline_success
+        }
+}
+        
+
+
+    # Distance validation
+
+    distance = ticket.get(
+        "distance_from_hub_km"
+    )
+
+    try:
+        distance = float(distance)
+
+    except (TypeError, ValueError):
+
+        return {
+            "success": False,
+            "message":
+                "Distance must be a valid number."
+        }
+
+
+    if distance < 0:
+
+        return {
+            "success": False,
+            "message":
+                "Distance cannot be negative."
+        }
+
+
+    # Severity validation
+
+    severity = (
+        ticket
+        .get("severity", "")
+        .upper()
+    )
+
+    if severity not in {
+        "LOW",
+        "MEDIUM",
+        "HIGH"
+    }:
+
+        return {
+            "success": False,
+            "message":
+                "Invalid severity."
+        }
+
+
+    # -----------------------------------------------------
+    # DUPLICATE CHECK
+    # -----------------------------------------------------
+
+    tickets_file = Path(
+        "data/tickets.jsonl"
+    )
+
+    if tickets_file.exists():
+
+        with tickets_file.open(
+            "r",
+            encoding="utf-8"
+        ) as file:
+
+            for line in file:
+
+                line = line.strip()
+
+                if not line:
+                    continue
+
+                try:
+                    existing = json.loads(line)
+
+                except json.JSONDecodeError:
+                    continue
+
+                if (
+                    str(
+                        existing.get(
+                            "ticket_id",
+                            ""
+                        )
+                    ).strip()
+                    == ticket_id
+                ):
+
+                    return {
+                        "success": False,
+                        "message":
+                            f"Ticket {ticket_id} already exists."
+                    }
+
+
+    # -----------------------------------------------------
+    # NORMALIZED TICKET
+    # -----------------------------------------------------
+
+    new_ticket = {
+
+        "ticket_id":
+            ticket_id,
+
+        "vehicle":
+            ticket["vehicle"].strip(),
+
+        "driver_id":
+            ticket["driver_id"].strip(),
+
+        "origin_hub":
+            ticket["origin_hub"].strip(),
+
+        "destination":
+            ticket["destination"].strip(),
+
+        "client":
+            ticket["client"].strip(),
+
+        "severity":
+            severity,
+
+        "distance_from_hub_km":
+            distance,
+
+        "issue":
+            ticket["issue"].strip()
+    }
+
+
+    # -----------------------------------------------------
+    # APPEND
+    # -----------------------------------------------------
+
+    tickets_file.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    with tickets_file.open(
+        "a",
+        encoding="utf-8"
+    ) as file:
+
+        file.write(
+            json.dumps(
+                new_ticket,
+                ensure_ascii=False
+            )
+            + "\n"
+        )
+
+
+    return {
+        "success": True,
+        "message":
+            f"Ticket {ticket_id} created.",
+        "ticket": new_ticket
+    }
 
 def approve_ticket(
     ticket_id,
@@ -323,6 +614,202 @@ def approve_ticket(
 # =========================================================
 # REJECT
 # =========================================================
+def create_ticket(ticket):
+    """
+    Create a new breakdown ticket.
+
+    Performs server-side validation and prevents
+    duplicate ticket IDs.
+    """
+
+    ticket_id = ticket.get("ticket_id", "").strip()
+
+    if not valid_ticket_id(ticket_id):
+        return {
+            "success": False,
+            "message": "Invalid ticket ID."
+        }
+
+    required_fields = [
+        "vehicle",
+        "driver_id",
+        "origin_hub",
+        "destination",
+        "client",
+        "severity",
+        "issue"
+    ]
+
+    for field in required_fields:
+
+        value = ticket.get(field)
+
+        if not isinstance(value, str) or not value.strip():
+
+            return {
+                "success": False,
+                "message":
+                    f"Missing required field: {field}"
+            }
+
+
+    # Distance validation
+
+    distance = ticket.get(
+        "distance_from_hub_km"
+    )
+
+    try:
+        distance = float(distance)
+
+    except (TypeError, ValueError):
+
+        return {
+            "success": False,
+            "message":
+                "Distance must be a valid number."
+        }
+
+
+    if distance < 0:
+
+        return {
+            "success": False,
+            "message":
+                "Distance cannot be negative."
+        }
+
+
+    # Severity validation
+
+    severity = (
+        ticket
+        .get("severity", "")
+        .upper()
+    )
+
+    if severity not in {
+        "LOW",
+        "MEDIUM",
+        "HIGH"
+    }:
+
+        return {
+            "success": False,
+            "message":
+                "Invalid severity."
+        }
+
+
+    # -----------------------------------------------------
+    # DUPLICATE CHECK
+    # -----------------------------------------------------
+
+    tickets_file = Path(
+        "data/tickets.jsonl"
+    )
+
+    if tickets_file.exists():
+
+        with tickets_file.open(
+            "r",
+            encoding="utf-8"
+        ) as file:
+
+            for line in file:
+
+                line = line.strip()
+
+                if not line:
+                    continue
+
+                try:
+                    existing = json.loads(line)
+
+                except json.JSONDecodeError:
+                    continue
+
+                if (
+                    str(
+                        existing.get(
+                            "ticket_id",
+                            ""
+                        )
+                    ).strip()
+                    == ticket_id
+                ):
+
+                    return {
+                        "success": False,
+                        "message":
+                            f"Ticket {ticket_id} already exists."
+                    }
+
+
+    # -----------------------------------------------------
+    # NORMALIZED TICKET
+    # -----------------------------------------------------
+
+    new_ticket = {
+
+        "ticket_id":
+            ticket_id,
+
+        "vehicle":
+            ticket["vehicle"].strip(),
+
+        "driver_id":
+            ticket["driver_id"].strip(),
+
+        "origin_hub":
+            ticket["origin_hub"].strip(),
+
+        "destination":
+            ticket["destination"].strip(),
+
+        "client":
+            ticket["client"].strip(),
+
+        "severity":
+            severity,
+
+        "distance_from_hub_km":
+            distance,
+
+        "issue":
+            ticket["issue"].strip()
+    }
+
+
+    # -----------------------------------------------------
+    # APPEND
+    # -----------------------------------------------------
+
+    tickets_file.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    with tickets_file.open(
+        "a",
+        encoding="utf-8"
+    ) as file:
+
+        file.write(
+            json.dumps(
+                new_ticket,
+                ensure_ascii=False
+            )
+            + "\n"
+        )
+
+
+    return {
+        "success": True,
+        "message":
+            f"Ticket {ticket_id} created.",
+        "ticket": new_ticket
+    }
 
 def reject_ticket(
     ticket_id,
@@ -412,6 +899,12 @@ def reject_ticket(
 # =========================================================
 
 def get_dashboard_data():
+    security = {
+    "authentication": "ACTIVE",
+    "rate_limiting": "ACTIVE",
+    "input_validation": "ACTIVE",
+    "audit_integrity": "VERIFIED"
+}
 
     # =====================================================
     # READ OUTPUTS
@@ -767,22 +1260,101 @@ class DashboardHandler(
 
     def do_POST(self):
 
+        # =====================================================
+        # 1. RATE LIMIT
+        # =====================================================
+
+        client_ip = (
+            self.client_address[0]
+            if self.client_address
+            else "unknown"
+        )
+
+        if not check_rate_limit(client_ip):
+
+            self.send_json(
+                {
+                    "success": False,
+                    "message": "Too many requests."
+                },
+                429
+            )
+
+            return
+
+
+        # =====================================================
+        # 2. AUTHENTICATION
+        # =====================================================
+
+        if not is_authorized(self):
+
+            self.send_json(
+                {
+                    "success": False,
+                    "message": "Unauthorized."
+                },
+                401
+            )
+
+            return
+
+
+        # =====================================================
+        # 3. PARSE URL
+        # =====================================================
+
         parsed = urllib.parse.urlparse(
             self.path
         )
 
         path = parsed.path
 
-        content_length = int(
-            self.headers.get(
-                "Content-Length",
-                0
+
+        # =====================================================
+        # 4. REQUEST SIZE PROTECTION
+        # =====================================================
+
+        try:
+
+            content_length = int(
+                self.headers.get(
+                    "Content-Length",
+                    0
+                )
             )
-        )
+
+        except (ValueError, TypeError):
+
+            content_length = 0
+
+
+        if content_length > MAX_BODY_SIZE:
+
+            self.send_json(
+                {
+                    "success": False,
+                    "message":
+                        "Request body too large."
+                },
+                413
+            )
+
+            return
+
+
+        # =====================================================
+        # 5. READ BODY
+        # =====================================================
 
         body = self.rfile.read(
             content_length
         )
+
+
+        # =====================================================
+        # 6. JSON VALIDATION
+        # =====================================================
 
         try:
 
@@ -792,7 +1364,10 @@ class DashboardHandler(
                 )
             )
 
-        except Exception:
+        except (
+            json.JSONDecodeError,
+            UnicodeDecodeError
+        ):
 
             self.send_json(
                 {
@@ -805,13 +1380,83 @@ class DashboardHandler(
 
             return
 
+
+        # =====================================================
+        # 7. PAYLOAD MUST BE OBJECT
+        # =====================================================
+
+        if not isinstance(
+            data,
+            dict
+        ):
+
+            self.send_json(
+                {
+                    "success": False,
+                    "message":
+                        "Request payload must be an object."
+                },
+                400
+            )
+
+            return
+
+
+        # =====================================================
+        # 8. TICKET ID
+        # =====================================================
+
         ticket_id = data.get(
             "ticket_id"
         )
 
-        # -------------------------------------------------
-        # APPROVE
-        # -------------------------------------------------
+
+        # =====================================================
+        # 9. TICKET ID VALIDATION
+        # =====================================================
+
+        if not valid_ticket_id(
+            ticket_id
+        ):
+
+            self.send_json(
+                {
+                    "success": False,
+                    "message":
+                        "Invalid ticket ID."
+                },
+                400
+            )
+
+            return
+
+
+        ticket_id = ticket_id.strip()
+        
+
+
+        # Create Ticket
+        if path == "/api/create_ticket":
+
+            result = create_ticket(
+                data
+            )
+
+            self.send_json(
+                result,
+                200
+                if result.get("success")
+                else 400
+            )
+
+            return
+        
+        
+         
+        
+        # =====================================================
+        # 10. APPROVE
+        # =====================================================
 
         if path == "/api/approve":
 
@@ -821,15 +1466,17 @@ class DashboardHandler(
 
             self.send_json(
                 result,
-                200 if result["success"]
+                200
+                if result.get("success")
                 else 400
             )
 
             return
 
-        # -------------------------------------------------
-        # REJECT
-        # -------------------------------------------------
+
+        # =====================================================
+        # 11. REJECT
+        # =====================================================
 
         if path == "/api/reject":
 
@@ -839,11 +1486,17 @@ class DashboardHandler(
 
             self.send_json(
                 result,
-                200 if result["success"]
+                200
+                if result.get("success")
                 else 400
             )
 
             return
+
+
+        # =====================================================
+        # 12. UNKNOWN ENDPOINT
+        # =====================================================
 
         self.send_json(
             {

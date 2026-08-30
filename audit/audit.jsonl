@@ -253,3 +253,26 @@
 {"ticket_id": "TKT-0010", "step": "COMMUNICATION", "status": "REJECTED", "actor": "Dashboard Operator"}
 {"ticket_id": "TKT-0029", "step": "COMMUNICATION", "status": "APPROVED", "actor": "Dashboard Operator", "message_id": "MSG-TKT-0029"}
 {"ticket_id": "TKT-0022", "step": "COMMUNICATION", "status": "APPROVED", "actor": "Dashboard Operator", "message_id": "MSG-TKT-0022"}
+{"ticket_id": "TKT-0015", "step": "COMMUNICATION", "status": "APPROVED", "actor": "Dashboard Operator", "message_id": "MSG-TKT-0015"}
+{"ticket_id": "TKT-0003", "step": "COMMUNICATION", "status": "APPROVED", "actor": "Dashboard Operator", "message_id": "MSG-TKT-0003"}
+{"ticket_id": "TKT-0028", "step": "COMMUNICATION", "status": "APPROVED", "actor": "Dashboard Operator", "message_id": "MSG-TKT-0028"}
+{"ticket_id": "TKT-0025", "step": "COMMUNICATION", "status": "APPROVED", "actor": "Dashboard Operator", "message_id": "MSG-TKT-0025"}
+{"ticket_id": "TKT-0024", "step": "COMMUNICATION", "status": "APPROVED", "actor": "Dashboard Operator", "message_id": "MSG-TKT-0024"}
+{"ticket_id": "TKT-0007", "step": "COMMUNICATION", "status": "APPROVED", "actor": "Dashboard Operator", "message_id": "MSG-TKT-0007"}
+{"ticket_id": "TKT-0019", "step": "COMMUNICATION", "status": "APPROVED", "actor": "Dashboard Operator", "message_id": "MSG-TKT-0019"}
+{"ticket_id": "TKT-0014", "step": "DECISION", "status": "REJECTED", "details": {}}
+{"ticket_id": "TKT-0011", "step": "DECISION", "status": "REJECTED", "details": {}}
+{"ticket_id": "TKT-0005", "step": "DECISION", "status": "REJECTED", "details": {}}
+{"ticket_id": "TKT-9102", "step": "IDEMPOTENCY", "status": "SKIPPED", "details": {}}
+{"ticket_id": "TKT-0026", "step": "DECISION", "status": "REJECTED", "details": {}}
+{"ticket_id": "TKT-0018", "step": "DECISION", "status": "REJECTED", "details": {}}
+{"ticket_id": "TKT-0013", "step": "DECISION", "status": "REJECTED", "details": {}}
+{"ticket_id": "TKT-0006", "step": "DECISION", "status": "REJECTED", "details": {}}
+{"ticket_id": "TKT-9101", "step": "IDEMPOTENCY", "status": "SKIPPED", "details": {}}
+{"ticket_id": "TKT-0014", "step": "IDEMPOTENCY", "status": "SKIPPED", "details": {}}
+{"ticket_id": "TKT-0011", "step": "IDEMPOTENCY", "status": "SKIPPED", "details": {}}
+{"ticket_id": "TKT-0005", "step": "IDEMPOTENCY", "status": "SKIPPED", "details": {}}
+{"ticket_id": "TKT-0026", "step": "IDEMPOTENCY", "status": "SKIPPED", "details": {}}
+{"ticket_id": "TKT-0018", "step": "IDEMPOTENCY", "status": "SKIPPED", "details": {}}
+{"ticket_id": "TKT-0013", "step": "IDEMPOTENCY", "status": "SKIPPED", "details": {}}
+{"ticket_id": "TKT-0006", "step": "IDEMPOTENCY", "status": "SKIPPED", "details": {}}

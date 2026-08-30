@@ -346,6 +346,12 @@
                         <h3>
                             Breakdown Operations
                         </h3>
+                        <button
+    class="new-ticket-btn"
+    onclick="openNewTicketModal()"
+>
+    + NEW BREAKDOWN
+</button>
 
                     </div>
 
@@ -572,6 +578,196 @@
         </footer>
 
     </main>
+    <div
+    id="newTicketModal"
+    class="modal-overlay"
+    style="display:none;"
+>
+
+    <div class="new-ticket-modal">
+
+        <div class="modal-header">
+            <div>
+                <div class="modal-eyebrow">
+                    OPERATIONS
+                </div>
+
+                <h2>New Breakdown Ticket</h2>
+
+                <p>
+                    Create a new fleet breakdown request.
+                </p>
+            </div>
+
+            <button
+                class="modal-close"
+                onclick="closeNewTicketModal()"
+            >
+                ×
+            </button>
+        </div>
+
+
+        <form
+            id="newTicketForm"
+            onsubmit="submitNewTicket(event)"
+        >
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Ticket ID</label>
+
+                    <input
+                        id="newTicketId"
+                        type="text"
+                        placeholder="TKT-0036"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label>Vehicle Registration</label>
+
+                    <input
+                        id="newVehicle"
+                        type="text"
+                        placeholder="DL01AB1234"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label>Driver ID</label>
+
+                    <input
+                        id="newDriverId"
+                        type="text"
+                        placeholder="DRV-001"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label>Origin Hub</label>
+
+                    <input
+                        id="newOriginHub"
+                        type="text"
+                        placeholder="Delhi"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label>Destination</label>
+
+                    <input
+                        id="newDestination"
+                        type="text"
+                        placeholder="Jaipur"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label>Client</label>
+
+                    <input
+                        id="newClient"
+                        type="text"
+                        placeholder="Orion"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label>Severity</label>
+
+                    <select
+                        id="newSeverity"
+                        required
+                    >
+                        <option value="HIGH">
+                            HIGH
+                        </option>
+
+                        <option value="MEDIUM">
+                            MEDIUM
+                        </option>
+
+                        <option value="LOW">
+                            LOW
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label>Distance from Hub (KM)</label>
+
+                    <input
+                        id="newDistance"
+                        type="number"
+                        min="0"
+                        placeholder="25"
+                        required
+                    >
+                </div>
+
+            </div>
+
+
+            <div class="form-group full-width">
+
+                <label>Issue</label>
+
+                <textarea
+                    id="newIssue"
+                    rows="3"
+                    placeholder="Engine breakdown / tyre failure / electrical issue..."
+                    required
+                ></textarea>
+
+            </div>
+
+
+            <div
+                id="newTicketError"
+                class="form-error"
+            ></div>
+
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="modal-cancel"
+                    onclick="closeNewTicketModal()"
+                >
+                    CANCEL
+                </button>
+
+                <button
+                    type="submit"
+                    class="modal-submit"
+                >
+                    CREATE TICKET
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
 
 
     <script src="app.js"></script>
