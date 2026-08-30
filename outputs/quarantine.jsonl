@@ -1,0 +1,2 @@
+{"status": "QUARANTINED", "ticket_id": "TKT-9102", "reason": "Validation failed", "errors": ["Missing field: created_at", "Missing field: origin_hub", "Empty field: destination", "Empty field: issue", "Empty field: severity", "Invalid created_at"]}
+{"status": "QUARANTINED", "ticket_id": "TKT-9101", "reason": "Validation failed", "errors": ["Missing field: vehicle", "Missing km_from_origin_hub"]}

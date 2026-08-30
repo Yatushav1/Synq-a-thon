@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Meridian Fleet Command Center
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+</head>
+
+<body>
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-mark">
+                M
+            </div>
+
+            <div>
+                <h1>MERIDIAN</h1>
+                <span>Fleet Command</span>
+            </div>
+
+        </div>
+
+
+        <nav class="navigation">
+
+            <a
+                href="#overview"
+                class="nav-item active"
+            >
+                <span>⌂</span>
+                Overview
+            </a>
+
+            <a
+                href="#breakdowns"
+                class="nav-item"
+            >
+                <span>⚠</span>
+                Breakdowns
+            </a>
+
+            <a
+                href="#approvals"
+                class="nav-item"
+            >
+                <span>✓</span>
+                Approvals
+            </a>
+
+            <a
+                href="#quarantine"
+                class="nav-item"
+            >
+                <span>◈</span>
+                Quarantine
+            </a>
+
+            <a
+                href="#audit"
+                class="nav-item"
+            >
+                <span>◷</span>
+                Audit Trail
+            </a>
+
+        </nav>
+
+
+        <div class="system-status">
+
+            <div class="status-dot"></div>
+
+            <div>
+                <strong>System Operational</strong>
+                <span>Pipeline online</span>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+
+                <div class="eyebrow">
+                    OPERATIONS / COMMAND CENTER
+                </div>
+
+                <h2>
+                    Fleet Operations
+                </h2>
+
+                <p>
+                    Real-time breakdown resolution and
+                    decision intelligence
+                </p>
+
+            </div>
+
+
+            <div class="topbar-actions">
+
+                <div
+                    class="live-indicator"
+                >
+                    <span></span>
+                    LIVE
+                </div>
+
+                <button
+                    class="refresh-btn"
+                    onclick="loadDashboard()"
+                >
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- =================================================
+             KPI CARDS
+        ================================================== -->
+
+        <section
+    id="overview"
+    class="kpi-grid"
+>
+
+    <div class="kpi-card">
+
+        <div class="kpi-label">
+            INPUT TICKETS
+        </div>
+
+        <div
+            class="kpi-value"
+            id="inputTickets"
+        >
+            —
+        </div>
+
+        <div class="kpi-sub">
+            Records received
+        </div>
+
+    </div>
+
+
+    <div class="kpi-card">
+
+        <div class="kpi-label">
+            UNIQUE TICKETS
+        </div>
+
+        <div
+            class="kpi-value"
+            id="totalTickets"
+        >
+            —
+        </div>
+
+        <div class="kpi-sub positive">
+            After deduplication
+        </div>
+
+    </div>
+
+
+    <div class="kpi-card">
+
+        <div class="kpi-label">
+            WORK ORDERS
+        </div>
+
+        <div
+            class="kpi-value"
+            id="workOrders"
+        >
+            —
+        </div>
+
+        <div class="kpi-sub positive">
+            Exactly-once actions
+        </div>
+
+    </div>
+
+
+    <div class="kpi-card warning-card">
+
+        <div class="kpi-label">
+            PENDING APPROVAL
+        </div>
+
+        <div
+            class="kpi-value"
+            id="pendingApprovals"
+        >
+            —
+        </div>
+
+        <div class="kpi-sub">
+            Human action required
+        </div>
+
+    </div>
+
+
+    <div class="kpi-card">
+
+        <div class="kpi-label">
+            DUPLICATES
+        </div>
+
+        <div
+            class="kpi-value"
+            id="duplicates"
+        >
+            —
+        </div>
+
+        <div class="kpi-sub">
+            Safely deduplicated
+        </div>
+
+    </div>
+
+
+    <div class="kpi-card danger-card">
+
+        <div class="kpi-label">
+            QUARANTINED
+        </div>
+
+        <div
+            class="kpi-value"
+            id="quarantineCount"
+        >
+            —
+        </div>
+
+        <div class="kpi-sub">
+            Broken records isolated
+        </div>
+
+    </div>
+
+
+    <div class="kpi-card">
+
+        <div class="kpi-label">
+            RULE REJECTED
+        </div>
+
+        <div
+            class="kpi-value"
+            id="ruleRejected"
+        >
+            —
+        </div>
+
+        <div class="kpi-sub">
+            Expert rules enforced
+        </div>
+
+    </div>
+
+
+    <div class="kpi-card">
+
+        <div class="kpi-label">
+            AUDIT EVENTS
+        </div>
+
+        <div
+            class="kpi-value"
+            id="auditEvents"
+        >
+            —
+        </div>
+
+        <div class="kpi-sub">
+            Fully traceable
+        </div>
+
+    </div>
+
+</section>
+
+
+        <!-- =================================================
+             OPERATIONS GRID
+        ================================================== -->
+
+        <section class="content-grid">
+
+
+            <!-- BREAKDOWN QUEUE -->
+
+            <div
+                class="panel large-panel"
+                id="breakdowns"
+            >
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-tag">
+                            LIVE QUEUE
+                        </span>
+
+                        <h3>
+                            Breakdown Operations
+                        </h3>
+
+                    </div>
+
+                    <span
+                        class="count-badge"
+                        id="breakdownCount"
+                    >
+                        0
+                    </span>
+
+                </div>
+
+
+                <div
+                    id="breakdownList"
+                    class="breakdown-list"
+                >
+
+                    <div class="loading">
+                        Loading operations...
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- APPROVALS -->
+
+            <div
+                class="panel"
+                id="approvals"
+            >
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-tag">
+                            HUMAN GATE
+                        </span>
+
+                        <h3>
+                            Approvals
+                        </h3>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="approvalList"
+                    class="approval-list"
+                >
+
+                    <div class="loading">
+                        Loading approvals...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             DECISION INTELLIGENCE
+        ================================================== -->
+
+        <section
+            class="panel decision-panel"
+        >
+
+            <div class="panel-header">
+
+                <div>
+
+                    <span class="section-tag">
+                        DECISION INTELLIGENCE
+                    </span>
+
+                    <h3>
+                        Why was this vehicle selected?
+                    </h3>
+
+                </div>
+
+                <span
+                    id="selectedTicketLabel"
+                    class="muted"
+                >
+                    Select a work order
+                </span>
+
+            </div>
+
+
+            <div
+                id="decisionDetails"
+                class="decision-empty"
+            >
+
+                <div class="decision-icon">
+                    ◇
+                </div>
+
+                <h4>
+                    Decision evidence
+                </h4>
+
+                <p>
+                    Select a breakdown above to inspect
+                    the complete decision trail.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             QUARANTINE + AUDIT
+        ================================================== -->
+
+        <section class="content-grid">
+
+
+            <!-- QUARANTINE -->
+
+            <div
+                class="panel"
+                id="quarantine"
+            >
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-tag">
+                            EXCEPTIONS
+                        </span>
+
+                        <h3>
+                            Quarantine
+                        </h3>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="quarantineList"
+                    class="quarantine-list"
+                >
+
+                    <div class="loading">
+                        Loading...
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- AUDIT -->
+
+            <div
+                class="panel"
+                id="audit"
+            >
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-tag">
+                            TRACEABILITY
+                        </span>
+
+                        <h3>
+                            Audit Timeline
+                        </h3>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="auditList"
+                    class="audit-list"
+                >
+
+                    <div class="loading">
+                        Loading audit events...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+
+            <span>
+                MERIDIAN FLEET AUTOMATION
+            </span>
+
+            <span>
+                Rule-based dispatch intelligence
+            </span>
+
+            <span id="lastUpdated">
+                —
+            </span>
+
+        </footer>
+
+    </main>
+
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>
